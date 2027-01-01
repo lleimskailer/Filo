@@ -1,5 +1,5 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Corte</title>
-<style>:root{--p:#5cc8ff;--s:#2f6bff;--t:#9bdcff;--bg:#081020;--s1:#0d1830;--s2:#172647;--tx:#f2f4f8;--mu:#8a91a3;--ok:#22c55e;--er:#e5484d}
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Filo</title>
+<style>:root{--p:#5cc8ff;--s:#2f6bff;--t:#9bdcff;--bg:#000;--s1:#0b0b0d;--s2:#1b1b20;--tx:#f2f4f8;--mu:#8a91a3;--ok:#22c55e;--er:#e5484d}
 @property --r{syntax:"<angle>";inherits:false;initial-value:0deg}
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:var(--bg);color:var(--tx);font:13px system-ui;overflow:hidden;user-select:none}
 body{display:flex;flex-direction:column}header,nav{display:flex;gap:8px;padding:8px;align-items:center}
@@ -39,13 +39,21 @@ canvas{touch-action:none}
 #home{padding-bottom:110px}#dock{position:fixed;left:12px;right:12px;bottom:14px;display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid #9bdcff;border-radius:34px;background:#0d1830;box-shadow:0 0 12px #5cc8ff88}
 #dock button{background:none;font-size:11px;min-height:64px;position:relative}
 #wave{position:absolute;top:-18px;width:20%;height:34px;border:1.5px solid #9bdcff;border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;background:#0d1830;transition:left .6s cubic-bezier(.34,1.6,.5,1)}
+
+#ask{position:fixed;inset:0;background:#000c;z-index:20;display:grid;place-items:center;padding:24px}#ask[hidden]{display:none}#ask div{background:var(--s2);border-radius:20px;padding:20px;text-align:center}#ask p{margin-bottom:16px}#ask button+button{background:#d92d20}
+#home{padding-bottom:140px}.row{display:flex;width:100%;justify-content:space-between;align-items:center;margin:8px 0;min-height:56px}
+#cont{width:120px;height:200px;background-size:cover;border:1px solid #2b4fc7;box-shadow:0 0 14px #2b4fc788;vertical-align:bottom}
+#nw{position:fixed;left:8px;right:8px;bottom:6px;height:116px;pointer-events:none}#nw svg{width:100%;height:100%;overflow:visible}#nw div{position:absolute;left:13px;right:13px;top:38px;height:72px;display:grid;grid-template-columns:repeat(5,1fr)}
+#nw button{pointer-events:auto;background:none;padding:0;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#nw button.on{color:#6d8dff;filter:drop-shadow(0 0 8px #2b4fc7)}#nw button svg{width:22px;height:22px}
+.noglow #glow{display:none}.noglow #nw button.on,.noglow #cont{filter:none;box-shadow:none}.notap button{transform:none!important;animation:none!important}.noborder #add,.noborder #exp{animation:none}
 </style>
 <header><button id="close" aria-label="Inicio">✕</button><button id="add">+ Importar</button><select id="ratio" aria-label="Formato"><option>9:16<option>16:9<option>1:1<option>4:5</select><button id="exp">Exportar</button></header>
 <main><canvas id="cv"></canvas></main>
 <nav id="bar"><button id="full" aria-label="Pantalla completa">⛶</button><button id="play">▶</button><div><button id="kf" aria-label="Fotograma clave">◇⁺</button><button id="undo" aria-label="Deshacer">↶</button><button id="redo" aria-label="Rehacer">↷</button></div></nav><span id="time"></span>
 <div id="tl"><div id="tr"></div></div><div id="head"><button id="plus" aria-label="Importar">＋</button></div><div id="panel"></div>
 <nav id="tools"></nav><button id="del" hidden><i></i><span>Mantén: eliminar</span></button>
-<div id="home" class="full on"><h2>Corte</h2><button id="new">＋ Video nuevo</button><div class="g" id="grid"></div><h2>Proyectos</h2><button id="cont">Continuar mi proyecto</button> <button id="cfg">⚙ Ajustes</button><p id="set" hidden><button id="anim">Animaciones: sí/no</button></p></div>
+<div id="home" class="full on"><section data-t="0"><h2>Filo</h2><button id="new">＋ Video nuevo</button><div class="g" id="grid"></div><h2>Proyectos</h2><button id="cont" hidden></button></section><section data-t="1" hidden></section><section data-t="2" hidden></section><section data-t="3" hidden></section><section data-t="4" hidden></section></div>
+<div id="ask" hidden><div><p></p><button>Cancelar</button> <button></button></div></div>
 <div id="sheet" class="full"><h2>Exportar video</h2><label>Resolución<select id="res"><option value="0.6667">480p<option value="1">720p<option value="1.5" selected>1080p</select></label><label>Cuadros por segundo<select id="fps"><option>24<option>25<option selected>30<option>50<option>60</select></label><label>Mbps<select id="br"><option>5<option selected>10<option>20<option>50</select></label><p>Sin marca de agua.</p><br><button id="go"><i>↓</i>Exportar</button> <button id="no">Volver</button></div>
 <div id="pill" role="status"><b id="msg"></b><progress id="prog" max="1"></progress><button id="stop">Cancelar</button></div>
 <input id="afile" type="file" accept="audio/*" hidden><input id="file" type="file" accept="video/*,image/*" multiple hidden>
@@ -64,7 +72,7 @@ function draw(){S.audios??=[];if(S.music&&M[S.music.m]){S.audios.push({id:uid(),
 T=Math.min(T,ext()+10);$('ratio').value=S.ratio;size(1);const tr=$('tr'),P0=$('tl').clientWidth/2||innerWidth/2,open=menu=='Texto'||menu=='Stickers';tr.innerHTML='';
 const el=(cls,x,y,w,txt,tag='div')=>{const d=document.createElement(tag);d.className=cls;d.style.left=x+'px';if(y!=null)d.style.top=y+'px';if(w!=null)d.style.width=w+'px';d.textContent=txt;tr.append(d);return d};
 for(let t=0;t<=ext()+10;t++)el('',P0+t*PX-14,2,null,mmss(t)).style.cssText+=';font-size:9px;opacity:.6';
-const pick=(o,m)=>()=>{sel=o.id;if(menu!=m){menu=m;render()}draw()};
+const pick=(o,m)=>()=>{sel=o.id;menu=m;render();draw()};
 const grips=(o,k,x,y,w,ht)=>{if(o.id!=sel)return;for(const side of[0,1]){const g=el('hd',side?x+w:x-18,y,null,'');g.style.height=ht+'px';g.onpointerdown=e=>trim(e,o,k,side)}};
 let s=0;for(const c of S.clips){const x=P0+s*PX,w=len(c)*PX,d=el('c'+(c.id==sel?' on':''),x,null,w,len(c).toFixed(1)+'s','button');if(M[c.m]?.th)d.style.backgroundImage=`url(${M[c.m].th})`;d.onclick=pick(c,'Ediciones');grips(c,'c',x,36,w,56);s+=len(c)}
 let y=100;const ends=[];
@@ -82,7 +90,10 @@ function trim(e,o,k,side){e.preventDefault();e.stopPropagation();playing=false;c
 const move=ev=>{const dx=(ev.clientX-x0)/PX;
 if(k=='c'){if(side)o.b=Math.max(o.a+.2*o.sp,o0.b+dx*o.sp);else o.a=lim(o0.a+dx*o.sp,0,o.b-.2*o.sp)}
 else if(k=='a'){if(side)o.b=lim(o0.b+dx,o.a+.2,M[o.m].dur);else{const q=lim(dx,-Math.min(o0.a,o0.s),o0.b-o0.a-.2);o.a=o0.a+q;o.s=o0.s+q}}
-else if(side)o.d=Math.max(.2,dl(o0)+dx);else{o.s=lim(o0.s+dx,0,o0.s+dl(o0)-.2);o.d=dl(o0)-(o.s-o0.s)}draw()};
+else if(side)o.d=Math.max(.2,dl(o0)+dx);else{o.s=lim(o0.s+dx,0,o0.s+dl(o0)-.2);o.d=dl(o0)-(o.s-o0.s)}
+if(k=='c'){let s=0;for(const c of S.clips){if(c==o)break;s+=len(c)}if(Math.abs(s+len(o)-T)<8/PX&&T>s+.2)o.b=o.a+(T-s)*o.sp}
+else if(k=='a'){const q=T-(side?o.s+o.b-o.a:o.s);if(Math.abs(q)<8/PX){if(side)o.b=Math.min(M[o.m].dur,o.b+q);else if(o.a+q>=0){o.a+=q;o.s+=q}}}
+else{const e2=side?o.s+dl(o):o.s;if(Math.abs(T-e2)<8/PX){if(side)o.d=T-o.s;else{o.d=dl(o)+o.s-T;o.s=T}}}draw()};
 const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);past.push(before);next=[];put('state',S);draw()};
 addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 function size(k){const[w,h]=SIZE[S.ratio];if(cv.width!=w*k||cv.height!=h*k){cv.width=Math.round(w*k);cv.height=Math.round(h*k)}}
@@ -92,7 +103,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
 if(active&&active!==m?.el){active.pause?.();active=null}
 if(m&&!m.img){const v=m.el,c=h.c,want=Math.min(c.a+(T-h.s)*c.sp,c.b-.01,m.dur-.05);m.gain.gain.value=c.vol;v.playbackRate=c.sp;if(active!==v||Math.abs(v.currentTime-want)>(playing?.35:.05)){if(!v.seeking)v.currentTime=want;active=v}ready=!v.seeking&&v.readyState>=2;if(playing&&ready&&want<m.dur-.06){if(v.paused)v.play().catch(()=>{})}else v.pause()}
 if(ready)paint(h,m);
-for(const id of new Set((S.audios||[]).map(a=>a.m))){const u=M[id];if(!u)continue;const a=S.audios.find(a=>a.m==id&&T>=a.s&&T<a.s+a.b-a.a),el=u.el;if(a&&playing&&ready){u.gain.gain.value=a.v;const w=a.a+T-a.s;if(Math.abs(el.currentTime-w)>.35&&!el.seeking)el.currentTime=w;if(el.paused)el.play().catch(()=>{})}else el.pause()}
+for(const id of new Set((S.audios||[]).map(a=>a.m))){const u=M[id];if(!u)continue;const a=S.audios.find(a=>a.m==id&&T>=a.s&&T<a.s+a.b-a.a),el=u.el;if(a&&playing&&ready){u.gain.gain.value=a.v*(a.f?Math.max(0,Math.min(1,T-a.s,a.s+a.b-a.a-T)):1);const w=a.a+T-a.s;if(Math.abs(el.currentTime-w)>.35&&!el.seeking)el.currentTime=w;if(el.paused)el.play().catch(()=>{})}else el.pause()}
 if(rec){if(ready&&rec.state=='paused')rec.resume();if(!ready&&rec.state=='recording')rec.pause()}
 if(playing&&ready){T+=dt;if(T>=total()){T=total();playing=false;if(rec)rec.stop()}scroll();if(rec){const q=T/total();document.body.style.setProperty('--pc',q*360+'deg');say('Exportando '+Math.round(q*100)+'%',q)}}
 $('time').textContent=mmss(T)+' / '+mmss(total());$('play').textContent=playing?'❚❚':'▶'}
@@ -119,14 +130,14 @@ d.onpointerdown=down;d.onpointerup=d.onpointerleave=d.onpointercancel=up;d.onkey
 let parts=[],cancelled=false;
 $('go').onclick=()=>{$('sheet').classList.remove('on');wake();const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));playing=false;T=0;active=null;size(+$('res').value);parts=[];cancelled=false;scroll();
 rec=new MediaRecorder(new MediaStream([...cv.captureStream(+$('fps').value).getTracks(),...dest.stream.getTracks()]),{mimeType:type,videoBitsPerSecond:$('br').value*1e6});rec.ondataavailable=e=>parts.push(e.data);
-rec.onstop=async()=>{rec=null;playing=false;lock(false);size(1);if(cancelled)return say('Exportación cancelada');const mime=type.split(';')[0],blob=new Blob(parts,{type:mime}),name='corte-'+Date.now()+(mime.includes('mp4')?'.mp4':'.webm');window.lastExport=blob;try{await save(blob,name,mime);say('Guardado ✓ '+name)}catch{say('No se pudo guardar el video')}};
+rec.onstop=async()=>{rec=null;playing=false;lock(false);size(1);if(cancelled)return say('Exportación cancelada');const mime=type.split(';')[0],blob=new Blob(parts,{type:mime}),name='filo-'+Date.now()+(mime.includes('mp4')?'.mp4':'.webm');window.lastExport=blob;try{await save(blob,name,mime);say('Guardado ✓ '+name)}catch{say('No se pudo guardar el video')}};
 lock(true);rec.start(1000);playing=true};
 function lock(x){document.body.classList.toggle('ex',x);document.querySelectorAll('header,nav,#tl,#panel').forEach(e=>e.inert=x)}
 async function save(blob,name,mime){if(!window.Android){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();return}
 if(!Android.start(name,mime))throw 0;for(let o=0;o<blob.size;o+=393216){const u=await new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(blob.slice(o,o+393216))});if(!Android.chunk(u.slice(u.indexOf(',')+1)))throw 0}if(!Android.end())throw 0}
 const stop=()=>{if(rec){cancelled=true;rec.stop()}};$('stop').onclick=stop;document.onvisibilitychange=()=>{if(document.hidden){stop();playing=false}};
 const q=indexedDB.open('corte',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');
-q.onsuccess=async()=>{db=q.result;const s=await get('state');if(s){wake();for(const id of new Set([...s.clips.map(c=>c.m),...(s.music?[s.music.m]:[]),...(s.audios||[]).map(a=>a.m)])){const f=await get(id);if(f)await load(id,f).catch(()=>{})}S=s;S.clips=S.clips.filter(c=>M[c.m])}draw()};
+q.onsuccess=async()=>{db=q.result;const s=await get('state');if(s){wake();for(const id of new Set([...s.clips.map(c=>c.m),...(s.music?[s.music.m]:[]),...(s.audios||[]).map(a=>a.m)])){const f=await get(id);if(f)await load(id,f).catch(()=>{})}S=s;S.clips=S.clips.filter(c=>M[c.m])}draw();card()};
 
 const dims=(m,c)=>{const w=m.img?m.el.naturalWidth:m.el.videoWidth,q=m.img?m.el.naturalHeight:m.el.videoHeight;return(c.rot||0)%180?[q,w]:[w,q]};
 const ADJ={Brillo:'br',Contraste:'co','Saturación':'sa'};
@@ -162,14 +173,34 @@ if(menu=='Relación de aspecto')return commit(()=>S.ratio=n);
 if(menu=='Filtros'){if(!c)return say('Importa un video primero');commit(()=>c.f=n);return slider(c.k??1,v=>c.k=v)}
 if(n=='Opacidad texto'){const t=box[0]?.x;return t?slider(t.o??1,v=>t.o=v):say('Pon la línea sobre un texto')}
 say(n+': disponible pronto')}
-function render(){const t=$('tools');$('panel').innerHTML='';t.innerHTML='';const add=(n,i,f)=>{const b=document.createElement('button');b.innerHTML=`<b>${i}</b>`;b.append(n);b.onclick=()=>{b.classList.add('tap');f()};t.append(b)};
-if(menu){add('Volver','‹',()=>{menu='';render()});t.append(d);d.hidden=false;for(const n of MENU[menu])add(n,I[menu],()=>tool(n))}else for(const n in MENU)add(n,I[n],()=>{menu=n;if(n=='Ediciones')sel=at(T)?.c.id||sel;render();draw()});t.scrollLeft=0;draw&&setTimeout(draw)}
-const home=v=>$('home').classList.toggle('on',v);$('close').onclick=()=>{playing=false;home(true)};$('cont').onclick=()=>home(false);
-$('new').onclick=()=>{if(S.clips.length&&!confirm('Esto reemplaza el proyecto actual. ¿Seguir?'))return;wake();commit(()=>{S={ratio:'9:16',clips:[],texts:[]}});T=0;home(false);$('file').click()};
+function render(){const t=$('tools');$('panel').innerHTML='';t.innerHTML='';const au=menu=='Audio'&&(S.audios||[]).find(a=>a.id==sel);const add=(n,i,f)=>{const b=document.createElement('button');b.innerHTML=`<b>${i}</b>`;b.append(n);b.onclick=()=>{b.classList.add('tap');f()};t.append(b)};
+if(au){add('Volver','«',()=>{sel=null;render();draw()});add('Sonidos','♪',()=>$('afile').click());add('Dividir','][',()=>act('split'));add('Volumen','🔉',()=>slider(au.v,v=>au.v=v));add('Desvanecer','◫',()=>{commit(()=>au.f=!au.f);say('Desvanecer '+(au.f?'activado':'quitado'))});add('Eliminar','🗑',del);add('Duplicar','⧉',()=>commit(()=>S.audios.push({...au,id:uid(),s:au.s+au.b-au.a})));for(const n of['Velocidad','Ritmos','Reducir ruido'])add(n,'◌',()=>say(n+': disponible pronto'))}else if(menu){add('Volver','‹',()=>{menu='';render()});add('Eliminar','🗑',del);for(const n of MENU[menu])add(n,I[menu],()=>tool(n))}else for(const n in MENU)add(n,I[n],()=>{menu=n;if(n=='Ediciones')sel=at(T)?.c.id||sel;render();draw()});t.scrollLeft=0;draw&&setTimeout(draw)}
+const home=v=>{$('home').classList.toggle('on',v);if(v){card();wave()}};$('close').onclick=()=>{playing=false;home(true)};$('cont').onclick=()=>home(false);
+$('new').onclick=()=>{const go=()=>{wake();commit(()=>{S={ratio:'9:16',clips:[],texts:[]}});T=0;home(false);$('file').click()};S.clips.length?ask('Solo cabe un proyecto por ahora. ¿Eliminar el actual?','Eliminar proyecto',go):go()};
 for(const n of['Editar foto','AutoCut','Retoque','Generador IA','Subtítulos','Fotos','Portadas','Herramientas']){const b=document.createElement('button');b.textContent=n;b.onclick=()=>say(n+': disponible pronto');$('grid').append(b)}
-const still=v=>document.body.classList.toggle('still',v);try{still(localStorage.still=='1')}catch{}$('cfg').onclick=()=>$('set').hidden=!$('set').hidden;$('anim').onclick=()=>{const v=!document.body.classList.contains('still');still(v);try{localStorage.still=v?'1':'0'}catch{}say('Animaciones '+(v?'desactivadas':'activadas'))};
 $('exp').onclick=()=>{playing=false;$('sheet').classList.add('on')};$('no').onclick=()=>$('sheet').classList.remove('on');
 $('plus').onclick=()=>$('file').click();$('kf').onclick=()=>say('Fotogramas clave: disponible pronto');
-const dock=document.createElement('nav');dock.id='dock';dock.innerHTML='<i id="wave"></i>';['⌂ Inicio','♡ Favoritos','⊕ Crear','♙ Perfil','♢ Avisos'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$('wave').style.left=i*20+'%';if(i==2)$('new').click();else if(i)say(n.slice(2)+': disponible pronto')};dock.append(b)});$('home').append(dock);$('wave').style.left='0%';
+/* ===== EDITABLE: pestañas, opciones de ejemplo y efectos ===== */
+const TABS=[['Inicio','M3 11l9-8 9 8M5 10v10h14V10'],['Biblioteca','M4 4v16M9 4v16M14 5l6 15'],['Crear','M12 3a9 9 0 1 0 .1 0M8 12h8M12 8v8'],['Perfil','M12 4a4 4 0 1 0 .1 0M5 21a7 7 0 0 1 14 0'],['Configuración','M4 7h16M4 17h16M9 4v6M15 14v6']];
+const PAGES={1:['Videos','Fotos','Audio','Carpetas'],3:['Editar perfil','Compartir perfil','Plan Pro']};
+const FX={ola:'Movimiento de la ola',glow:'Brillo neón',tap:'Rebote de botones',border:'Bordes animados'};
+let off={},tab=0,raf=0;try{off=JSON.parse(localStorage.fx||'{}')}catch{}
+const fx=()=>{for(const k in FX)document.body.classList.toggle('no'+k,!!off[k])};fx();
+function ask(msg,ok,f){const a=$('ask'),[no,yes]=a.querySelectorAll('button');a.querySelector('p').textContent=msg;yes.textContent=ok;a.hidden=false;no.onclick=()=>a.hidden=true;yes.onclick=()=>{a.hidden=true;f()}}
+function del(){const ks=['clips','texts','audios'];if(!ks.some(k=>(S[k]||[]).some(c=>c.id==sel)))return say('Toca algo en la línea primero');playing=false;commit(()=>ks.forEach(k=>S[k]=S[k].filter(c=>c.id!=sel)));render();draw()}
+function card(){const c=$('cont');c.hidden=!S.clips.length;c.textContent='Mi proyecto';const th=M[S.clips[0]?.m]?.th;c.style.backgroundImage=th?`url(${th})`:''}
+const page=i=>document.querySelector(`#home [data-t="${i}"]`),row=(i,t,f)=>{const b=document.createElement('button');b.className='row';b.textContent=t;b.onclick=()=>f(b);page(i).append(b)},title=i=>page(i).innerHTML=`<h2>${TABS[i][0]}</h2>`;
+for(const i of[1,2,3,4])title(i);for(const i in PAGES)PAGES[i].forEach(n=>row(i,n,()=>say(n+': disponible pronto')));
+row(2,'＋ Video nuevo',()=>$('new').click());
+const h3=document.createElement('h2');h3.textContent='Rendimiento';page(4).append(h3);
+for(const k in FX){const txt=()=>FX[k]+': '+(off[k]?'no':'sí');row(4,txt(),b=>{off[k]=!off[k];b.textContent=txt();fx();try{localStorage.fx=JSON.stringify(off)}catch{}wave()})}
+/* ===== BARRA NEÓN: medidas y física del agua ===== */
+const nw=document.createElement('nav');nw.id='nw';nw.innerHTML='<svg><filter id="bl" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="6"/></filter><linearGradient id="nf" x2="0" y2="1"><stop stop-color="#0b1022"/><stop offset="1" stop-color="#04060d"/></linearGradient><path id="glow" fill="none" stroke="#2b4fc7" stroke-width="5" opacity=".7" filter="url(#bl)"/><path id="body" fill="url(#nf)" stroke="#2b4fc7" stroke-width="1.75"/></svg><div></div>';$('home').append(nw);
+const TOP=38,R=36,EDGE=3,H=24,SIG=38,W={x:0,vx:0,h:H,vh:0,e:0,t:0,w:0},btns=TABS.map(([n,d],i)=>{const b=document.createElement('button');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="${d}"/></svg>${n}`;b.onclick=()=>{if(i!=tab){W.e=1;W.vh-=140}tab=i;for(let j=0;j<5;j++)page(j).hidden=j!=i;wave()};nw.lastChild.append(b);return b});
+const center=i=>13+(W.w-26)*(i+.5)/5,goal=()=>Math.min(W.w-59,Math.max(59,center(tab)));
+function lift(x){const d=x-W.x,e=Math.min(1,Math.max(0,Math.min(x-EDGE,W.w-EDGE-x)/R));return(W.h*Math.exp(-((d/SIG)**2))+W.e*4*Math.sin(Math.abs(d)*.1-W.t*11)*Math.exp(-((d/120)**2))+(off.ola?0:.5*Math.sin(x*.045+W.t*1.6)))*e*e*(3-2*e)}
+function shape(){const p=[],x1=W.w-EDGE,add=(x,y)=>p.push(x.toFixed(1)+' '+(y-lift(x)).toFixed(1)),arc=(i,cx,s)=>{const a=i/14*Math.PI/2;add(cx+s*R*Math.cos(a),TOP+R-R*Math.sin(a))};for(let i=0;i<=14;i++)arc(i,EDGE+R,-1);for(let x=EDGE+R+3;x<x1-R;x+=3)add(x,TOP);for(let i=14;i>=0;i--)arc(i,x1-R,1);const d=`M ${p.join(' L ')} A ${R} ${R} 0 0 1 ${x1-R} ${TOP+2*R} L ${EDGE+R} ${TOP+2*R} A ${R} ${R} 0 0 1 ${p[0]} Z`;nw.querySelectorAll('path[id]').forEach(e=>e.setAttribute('d',d));btns.forEach((b,i)=>{b.className=i==tab?'on':'';b.style.transform=`translateY(${-lift(center(i))*.85}px)`})}
+function wave(){cancelAnimationFrame(raf);let last=performance.now();const tick=now=>{if(!$('home').classList.contains('on')||document.hidden)return;const dt=Math.min(.032,Math.max(0,now-last)/1000);last=now;W.w=nw.clientWidth;if(off.ola||!W.x){W.x=goal();W.h=H;W.vx=W.vh=W.e=0}else{W.t+=dt;W.vx+=(170*(goal()-W.x)-15*W.vx)*dt;W.x+=W.vx*dt;W.vh+=(230*(H-W.h)-11*W.vh)*dt;W.h+=W.vh*dt;W.e*=Math.exp(-2.4*dt)}shape();if(!off.ola)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+addEventListener('visibilitychange',()=>{if(!document.hidden)wave()});wave();
 render();draw();requestAnimationFrame(frame);
 </script></html>
