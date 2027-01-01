@@ -1,4 +1,34 @@
 plugins {
-    id("com.android.application") version "8.7.3" apply false
-    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
 }
+
+android {
+    namespace = "p.corte"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "p.corte"
+        minSdk = 29
+        targetSdk = 34
+        versionCode = 6
+        versionName = "0.6"
+    }
+    signingConfigs {
+        create("corte") {
+            storeFile = rootProject.file("firma.jks")
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "corte"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.getByName("corte") }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies { implementation("androidx.core:core-ktx:1.13.1") }
