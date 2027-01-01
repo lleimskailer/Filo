@@ -8,7 +8,7 @@ import android.util.Base64
 import android.webkit.JavascriptInterface
 import java.io.OutputStream
 
-/** Recibe desde index.html el video exportado, por trozos, y lo guarda en Movies/Corte. */
+/** Recibe desde index.html el video exportado, por trozos, y lo guarda en Movies/Filo. */
 class Guardado(private val resolver: ContentResolver) {
     private var salida: OutputStream? = null
     private var destino: Uri? = null
@@ -18,7 +18,7 @@ class Guardado(private val resolver: ContentResolver) {
         val datos = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
             put(MediaStore.Video.Media.MIME_TYPE, mime)
-            put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Corte")
+            put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Filo")
             put(MediaStore.Video.Media.IS_PENDING, 1) // oculto hasta terminar
         }
         destino = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, datos)
