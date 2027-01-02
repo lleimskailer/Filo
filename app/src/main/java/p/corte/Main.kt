@@ -23,6 +23,7 @@ class Main : Activity() {
     private var pendiente: ValueCallback<Array<Uri>>? = null
     private lateinit var guardado: Guardado
     private var espera: Intent? = null
+    private lateinit var galeria: Galeria
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +36,14 @@ class Main : Activity() {
         }
         guardado = Guardado(contentResolver)
         web.addJavascriptInterface(guardado, "Android")
+        galeria = Galeria(this, web)
+        web.addJavascriptInterface(galeria, "Galeria")
+        web.webViewClient = object : android.webkit.WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: android.webkit.WebView,
+                request: android.webkit.WebResourceRequest
+            ): android.webkit.WebResourceResponse? = galeria.servir(request.url)
+        }
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 view: WebView,
@@ -123,6 +132,7 @@ class Main : Activity() {
     // El selector del sistema funciona aunque se niegue el permiso
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (requestCode == ELEGIR) abrir()
+        if (requestCode == PERMISO_GALERIA) galeria.avisar()
     }
 
     @Deprecated("Deprecated in Java")
