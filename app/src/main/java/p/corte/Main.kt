@@ -3,6 +3,8 @@ package p.corte
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.ValueCallback
@@ -20,6 +22,7 @@ class Main : Activity() {
     private lateinit var web: WebView
     private var pendiente: ValueCallback<Array<Uri>>? = null
     private lateinit var guardado: Guardado
+    private var espera: Intent? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,8 +82,12 @@ class Main : Activity() {
     ): Boolean {
         pendiente?.onReceiveValue(null)
         pendiente = callback
-        val audio = params.acceptTypes.firstOrNull()?.startsWith("audio") == true
-        val tipos = if (audio) arrayOf("audio/*") else arrayOf("video/*", "image/*")
+        val pedido = params.acceptTypes.firstOrNull().orEmpty()
+        val tipos = when {
+            pedido.startsWith("audio") -> arrayOf("audio/*")
+            pedido == "video/*" || pedido == "image/*" -> arrayOf(pedido)
+            else -> arrayOf("video/*", "image/*")
+        }
         val intent = Intent(Intent.ACTION_GET_CONTENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
@@ -89,13 +96,33 @@ class Main : Activity() {
                 Intent.EXTRA_ALLOW_MULTIPLE,
                 params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
             )
-        return try {
+        // Antes de abrir el selector se pide permiso para leer los archivos
+        val permisos = if (Build.VERSION.SDK_INT >= 33) arrayOf(
+            "android.permission.READ_MEDIA_VIDEO",
+            "android.permission.READ_MEDIA_IMAGES",
+            "android.permission.READ_MEDIA_AUDIO"
+        ) else arrayOf("android.permission.READ_EXTERNAL_STORAGE")
+        espera = intent
+        if (permisos.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
+            requestPermissions(permisos, ELEGIR)
+        } else abrir()
+        return true
+    }
+
+    private fun abrir() {
+        val intent = espera ?: return
+        espera = null
+        try {
             startActivityForResult(intent, ELEGIR)
-            true
         } catch (e: android.content.ActivityNotFoundException) {
+            pendiente?.onReceiveValue(null)
             pendiente = null
-            false
         }
+    }
+
+    // El selector del sistema funciona aunque se niegue el permiso
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode == ELEGIR) abrir()
     }
 
     @Deprecated("Deprecated in Java")
